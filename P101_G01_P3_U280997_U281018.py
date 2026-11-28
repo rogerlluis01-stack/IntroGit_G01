@@ -89,8 +89,12 @@ screen = None   # for pygame
 # =========================w_
 
 # Part 1: Configuration (called before starting the main loop)
+<<<<<<< HEAD
 
 def get_config() -> tuple[bool, tuple[int, int, int], tuple[int, int, int]]:
+=======
+def get_config():
+>>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
     """ TODO STUDENTS: Currently does NOTHING. Should ask user if modifying conditions, such as:
     - 2 humans or human vs. machine
     - players' 2 colors
@@ -106,6 +110,7 @@ def get_config() -> tuple[bool, tuple[int, int, int], tuple[int, int, int]]:
     * change_colors()
     * read_color()
     """
+<<<<<<< HEAD
     # TODO: add all the code needed
     
     if not ask_yes_no("Do you want to change the game parameters?"):
@@ -178,6 +183,14 @@ def change_colors() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
     p1_color = read_color("player 1")
     p2_color = read_color("player 2")
     return p1_color, p2_color
+=======
+
+    # TODO: add all the code needed
+    return None
+
+# define here all extra functions needed for config
+# keep things clean, clear and well structured
+>>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
 
 # ==============================================
 # Part 2: Game logic (called from the main loop)
@@ -286,13 +299,21 @@ def main():
     global screen
 
     # TODO STUDENTS: Define some variables before starting pygame such as ...
+<<<<<<< HEAD
     BOARD = [[0 for j in range(COLS)] for i in range(ROWS)]   # create a COLSxROW matrix full of zeros
+=======
+    # board         # create a COLSxROW matrix full of zeros
+>>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
     # vs_machine    # bool
     # ..... 
     # do any config needed, user input etc
     # you can ask option such as colors, 2 or 1 players, etc.
+<<<<<<< HEAD
     
     vs_machine, p1_color, p2_color = get_config() 
+=======
+    get_config() # currently does nothing
+>>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
                 
     # starting pygame - No need to touch anthing here
     pygame.init()
