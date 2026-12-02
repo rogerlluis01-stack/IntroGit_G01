@@ -89,12 +89,8 @@ screen = None   # for pygame
 # =========================w_
 
 # Part 1: Configuration (called before starting the main loop)
-<<<<<<< HEAD
 
 def get_config() -> tuple[bool, tuple[int, int, int], tuple[int, int, int]]:
-=======
-def get_config():
->>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
     """ TODO STUDENTS: Currently does NOTHING. Should ask user if modifying conditions, such as:
     - 2 humans or human vs. machine
     - players' 2 colors
@@ -110,7 +106,6 @@ def get_config():
     * change_colors()
     * read_color()
     """
-<<<<<<< HEAD
     # TODO: add all the code needed
     
     if not ask_yes_no("Do you want to change the game parameters?"):
@@ -118,12 +113,7 @@ def get_config():
     
     vs_machine = ask_yes_no("Do you want to play against the machine?")
     p1_color, p2_color = change_colors()
-    #board_size
-    """
-    cols = read_int_in_range_w_default("columns number",4, 10, COLS)
-    rows = read_int_in_range_w_default("rows number",4, 10, ROWS)
-    board = [[0 for j in range(cols)] for i in range(rows)]   # create a COLSxROW matrix full of zeros 
-    """
+
     return vs_machine, p1_color, p2_color
 
 # define here all extra functions needed for config
@@ -182,34 +172,98 @@ def change_colors() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
 
     p1_color = read_color("player 1")
     p2_color = read_color("player 2")
+    while p2_color == p1_color:
+        print("Both players can't have the same color.")
+        p2_color = read_color("player 2")
     return p1_color, p2_color
-=======
-
-    # TODO: add all the code needed
-    return None
-
-# define here all extra functions needed for config
-# keep things clean, clear and well structured
->>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
 
 # ==============================================
 # Part 2: Game logic (called from the main loop)
 
+def create_board(rows: int, cols: int) :
+    #create an empty board with the given number of rows and columns
+    board = []
+    for r in range(rows):
+        row = []
+        for c in range(cols):
+            row.append(0)
+        board.append(row)
+    return board
+
+def column_has_space(board: list, col: int) -> bool:
+    #if the top row is empty then the column has space
+    return board[0][col] == 0
+
+def bottomest_empty_row(board: list, col: int) -> int:
+    row = len(board) - 1  # we check from the bottom row going up
+    while row >= 0:
+        if board[row][col] == 0:
+            return row # returns the bottomest empty position in the column 
+        row = row - 1
+    return -1 # the column is full
+
+def board_full(board: list) -> bool:
+    # in case of draw
+    for col in range(len(board[0])):
+        if column_has_space(board, col):
+            return False
+    return True
+
+def other_player(player: int) -> int:
+    return 3 - player
+
+def player_color(player: int, p1_color: tuple, p2_color: tuple) -> tuple:
+    if player == 1:
+        return p1_color
+    return p2_color
+
+
+def play_move(board: list, col: int, player: int, p1_color: tuple, p2_color: tuple) -> int:
+    #we drop the piece inthe column after confirming that it has space then return the row where it was placed
+    row = bottomest_empty_row(board, col)
+    board[row][col] = player     # updating the board                               
+    place_piece(col, row, player_color(player, p1_color, p2_color))  # painting the piece on the board
+    return row
+
+def count_in_direction(board: list, row: int, col: int, d_row: int, d_col: int, player: int) -> int:
+    # how many tokens of the player are consecutively alligned in a specific direction
+    rows = len(board)
+    cols = len(board[0])
+    count = 0
+    r = row + d_row
+    c = col + d_col
+    while 0 <= r < rows and 0 <= c < cols and board[r][c] == player:
+        #checking if the next cell is in the board and placed by the same player
+        count += 1
+        r = r + d_row
+        c = c + d_col
+    return count
+
+def win(board: list, row: int, col: int, player: int) -> bool:
+    # verify if the last piece placed garentees the player a win (4 or more alligned)
+    directions = [(0, 1), (1, 0), (1, 1), (1, -1)]   #4 directions (horizontal, vertical, 2 diagonals) 
+    for d_row, d_col in directions:
+        total = 1 + count_in_direction(board, row, col, d_row, d_col, player) + count_in_direction(board, row, col, -d_row, -d_col, player)
+        # we count the tokens on both sides and add the new token itself (+1)
+        if total >= 4:
+            return True
+    return False
+
+def check_game_over(board: list, row: int, col: int, player: int) -> bool:
+    # check if the game is over (win or draw) and show the result in the console and in the window title
+    if win(board, row, col, player):
+        message = f"player {player} wins!"
+    elif board_full(board):
+        message = "It's a draw! The board is full."
+    else:
+        return False
+
+    print(message)
+    pygame.display.set_caption(f"Connect 4 - {message}")
+    return True
+
 # Define as many functions as you esteem convenient, 
 # in order to keep things clean, clear and well structured
-
-
-def paint_piece_demo(col):
-    """ This code is just for showing how to use place_piece()
-    place_piece() draws a token of a given color, in a given position (col and row)
-    In this demo we just use random values (modify/eliminate this!)"""
-    
-    rand_row = randint(0,ROWS-1) # random row
-    rand_color = (randint(0,255),randint(0,255),randint(0,255)) # random color
-    print(f"col:{col}, row:{rand_row}, color:{rand_color}")
-    place_piece(col, rand_row, rand_color)
-
-
 
 # ========================================
 # View helpers - No need to change anything
@@ -298,23 +352,11 @@ def main():
     and for handling all the game logic (within the main loop) """
     global screen
 
-    # TODO STUDENTS: Define some variables before starting pygame such as ...
-<<<<<<< HEAD
-    BOARD = [[0 for j in range(COLS)] for i in range(ROWS)]   # create a COLSxROW matrix full of zeros
-=======
-    # board         # create a COLSxROW matrix full of zeros
->>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
-    # vs_machine    # bool
-    # ..... 
-    # do any config needed, user input etc
-    # you can ask option such as colors, 2 or 1 players, etc.
-<<<<<<< HEAD
-    
-    vs_machine, p1_color, p2_color = get_config() 
-=======
-    get_config() # currently does nothing
->>>>>>> 3c47ee11f77feac73d7eea0317f1488d72ae9bf7
-                
+    vs_machine, p1_color, p2_color = get_config()
+    board = create_board(ROWS, COLS)   # ROWS x COLS matrix full of zeros
+    player = 1                         # player 1 always starts
+    game_over = False
+             
     # starting pygame - No need to touch anthing here
     pygame.init()
     pygame.display.set_caption("Connect 4 Basic")
@@ -334,18 +376,14 @@ def main():
             col = handle_mouse_click(event.pos) # returns col number or None
             if col is not None: # player has clicked choosing a column
 
-                # TODO STUDENTS:
-                # check if the column has space left
-                # find the bottommost empty row of this colum
-                # update the board state (consider which player)
-                # call place_piece() for painting the new piece
-                paint_piece_demo(col) # calls place_piece() just here for demo purposes
-                # detect if there are 4 aligned -> if game over -> running = False
-                # if not over, if vs_machine make machine move, otherwise flip player (1<->2)
+                if not column_has_space(board, col):
+                    print("That column is full, choose another one.")
+                else:
+                    row = play_move(board, col, player, p1_color, p2_color)
+                    game_over = check_game_over(board, row, col, player)
 
-                # THESE ARE JUST HINTS, THE ORDER MIGHT BE DIFFERENT
-                # BUT DO IT ALL IN A WELL-STRUCTURED WAY
-                # DEFINE AND CALL AS MANY FUNCTIONS AS YOU THINK CONVENIENT
+                    if not game_over:
+                        player = other_player(player)
 
 
     pygame.quit()
