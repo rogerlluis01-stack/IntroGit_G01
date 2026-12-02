@@ -262,6 +262,41 @@ def check_game_over(board: list, row: int, col: int, player: int) -> bool:
     pygame.display.set_caption(f"Connect 4 - {message}")
     return True
 
+# the machine vs player
+def valid_columns(board: list) -> list:
+    # return a list of valid columns (those that have space) for the machine to choose from
+    cols = []
+    for col in range(len(board[0])):
+        if column_has_space(board, col):
+            cols.append(col)
+    return cols
+
+def find_column(board: list, player: int) -> int:
+    # looks for a column that garentees a win 
+    for col in valid_columns(board):
+        row = bottomest_empty_row(board, col)
+        board[row][col] = player          # check the move
+        wins = win(board, row, col, player)
+        board[row][col] = 0               # undo the move
+        if wins:
+            return col
+    return -1
+
+def machine_choice(board: list, player: int) -> int:
+    col = find_column(board, player) # checking if the machine has the option to win with one move
+    if col != -1:
+        return col
+
+    col = find_column(board, other_player(player)) # checking if the player can win with his next move to block it
+    if col != -1:
+        return col
+    # if the machine cant win or block the player from winning it just picks a random available column
+    options = valid_columns(board)
+    return options[randint(0, len(options) - 1)]
+
+
+
+
 # Define as many functions as you esteem convenient, 
 # in order to keep things clean, clear and well structured
 
@@ -372,7 +407,7 @@ def main():
         # MOUSEBUTTONDOWN on the top area of the window, for choosing a column
         if event.type == pygame.QUIT:
             running = False
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_over:
             col = handle_mouse_click(event.pos) # returns col number or None
             if col is not None: # player has clicked choosing a column
 
@@ -381,9 +416,19 @@ def main():
                 else:
                     row = play_move(board, col, player, p1_color, p2_color)
                     game_over = check_game_over(board, row, col, player)
-
+                    
                     if not game_over:
                         player = other_player(player)
+                        if vs_machine:
+                            pygame.time.wait(400)   # small additional pause 
+                            col = machine_choice(board, player)
+                            row = play_move(board, col, player, p1_color, p2_color)
+                            print(f"The machine plays column {col}")
+                            game_over = check_game_over(board, row, col, player)
+                            player = other_player(player)
+                            pygame.event.clear(pygame.MOUSEBUTTONDOWN)  # ignore clicks made while waiting
+
+                       
 
 
     pygame.quit()
